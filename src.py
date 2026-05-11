@@ -1,5 +1,6 @@
 import json
 import os
+import requests
 
 FILE = "tasks.json"
 
@@ -42,9 +43,46 @@ def remove_task(index):
     else:
         raise IndexError("Invalid index")
 
+def consultar_cep(cep):
+    cep = cep.replace("-", "").strip()
+
+    if len(cep) != 8 or not cep.isdigit():
+        raise ValueError("CEP inválido")
+
+    url = f"https://viacep.com.br/ws/{cep}/json/"
+    response = requests.get(url, timeout=10)
+
+    if response.status_code != 200:
+        raise ConnectionError("Erro ao consultar API ViaCEP")
+
+    data = response.json()
+
+    if data.get("erro"):
+        raise ValueError("CEP não encontrado")
+
+    return {
+        "cep": data.get("cep"),
+        "logradouro": data.get("logradouro"),
+        "bairro": data.get("bairro"),
+        "cidade": data.get("localidade"),
+        "estado": data.get("uf")
+    }
+
+
+def mostrar_endereco():
+    cep = input("Digite o CEP: ")
+    endereco = consultar_cep(cep)
+
+    print("\nEndereço encontrado:")
+    print(f"CEP: {endereco['cep']}")
+    print(f"Rua: {endereco['logradouro']}")
+    print(f"Bairro: {endereco['bairro']}")
+    print(f"Cidade: {endereco['cidade']}")
+    print(f"Estado: {endereco['estado']}")
+
 if __name__ == "__main__":
     while True:
-        print("\n1. Add | 2. List | 3. Done | 4. Remove | 5. Exit")
+        print("\n1. Add | 2. List | 3. Done | 4. Remove | 5. Consult CEP | 6. Exit")
         choice = input("Choose: ")
 
         try:
@@ -60,6 +98,8 @@ if __name__ == "__main__":
                 i = int(input("Index: "))
                 remove_task(i)
             elif choice == "5":
+                mostrar_endereco()
+            elif choice == "6":
                 break
             else:
                 print("Invalid option")
