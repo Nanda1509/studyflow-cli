@@ -22,3 +22,11 @@ def test_complete_task():
     complete_task(0)
     tasks = load_tasks()
     assert tasks[0]["done"] == True
+
+from src import consultar_cep
+
+def test_consultar_cep():
+    resultado = consultar_cep("01001000")
+
+    assert resultado["cidade"] == "São Paulo"
+    assert resultado["estado"] == "SP"
